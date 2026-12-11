@@ -14,7 +14,7 @@ def messen():
         "ram": psutil.virtual_memory().percent, # belegter RAM in %
         "festplatte": psutil.disk_usage("/").percent, # belegter SSD in %
         "netz_gesendet": psutil.net_io_counters().bytes_sent, # gesendete Daten in Bytes seit hochfahren
-        "netz_empfangen": psutil.net_io_counters().bytes_recv # gesendete Daten in Bytes seit hochfahren
+        "netz_empfangen": psutil.net_io_counters().bytes_recv # empfangene Daten in Bytes seit hochfahren
     }
     return gemessene_werte
 

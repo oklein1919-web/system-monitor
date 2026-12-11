@@ -13,7 +13,7 @@ Automatisiertes System-Monitoring in Python.
 ## Roadmap
 
 - [x] Setup (Repository, virtuelle Umgebung, Abhängigkeiten)
-- [ ] Messen (CPU, RAM, Festplatte, Netzwerk)
+- [x] Messen (CPU, RAM, Festplatte, Netzwerk)
 - [ ] Logging
 - [ ] Speichern (CSV)
 - [ ] Prüfen und Warnen bei Grenzwerten
