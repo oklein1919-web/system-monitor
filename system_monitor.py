@@ -2,19 +2,30 @@
 import psutil
 import os
 import logging
+from datetime import datetime
+import csv 
 
 # 2. Einstellungen
 ORDNERNAME = "logs"
 PFAD_LOGGINGDATEI = f"{ORDNERNAME}/system_monitor.log"
+MESSORDNER = "data"
+PFAD_MESSDATEI = f"{MESSORDNER}/messwerte.csv"
+SPALTEN = [ "zeit",
+            "cpu", 
+            "ram", 
+            "festplatte", 
+            "netz_gesendet",
+            "netz_empfangen",
+            ]
 
 # 3. Logging einrichten
 def logging_einrichten():
-    os.makedirs(f"{ORDNERNAME}", exist_ok=True)
+    os.makedirs(f"{ORDNERNAME}", exist_ok=True) # Ordner logs/ anlegen, kein Fehler wenn schon da
     logging.basicConfig(
-        level=logging.INFO,
-        filename=PFAD_LOGGINGDATEI,
-        format=" %(levelname)s %(asctime)s %(message)s",
-        encoding="utf-8",
+        level=logging.INFO, # erst ab INFO speichern
+        filename=PFAD_LOGGINGDATEI, # in diese Datei schreiben
+        format=" %(levelname)s %(asctime)s %(message)s", # Level · Zeit · Text
+        encoding="utf-8", # Umlaute richtig speichern
     )
 
 
@@ -22,7 +33,10 @@ def logging_einrichten():
 
 # gewünschte Messwerte auslesen
 def messen():
+    jetzt = datetime.now()
+    richtigesFormat = jetzt.strftime("%Y-%m-%d %H:%M:%S")
     gemessene_werte = {
+        "zeit": richtigesFormat, # Zeitpunkt der Messung
         "cpu": psutil.cpu_percent(interval=1), # CPU-Auslastung in %
         "ram": psutil.virtual_memory().percent, # belegter RAM in %
         "festplatte": psutil.disk_usage("/").percent, # belegter SSD in %
@@ -30,6 +44,21 @@ def messen():
         "netz_empfangen": psutil.net_io_counters().bytes_recv # empfangene Daten in Bytes seit hochfahren
     }
     return gemessene_werte
+
+def speichern(gemesseneWerte):
+    os.makedirs(f"{MESSORDNER}", exist_ok=True)
+    if not os.path.exists(PFAD_MESSDATEI):
+        with open(PFAD_MESSDATEI, "w", newline="", encoding="utf-8") as datei:
+            schreiber = csv.DictWriter(datei, fieldnames=SPALTEN)   
+            schreiber.writeheader()                                 
+            schreiber.writerow(gemesseneWerte)                               
+    else:
+        with open(PFAD_MESSDATEI, "a", newline="", encoding="utf-8") as datei:
+            schreiber = csv.DictWriter(datei, fieldnames=SPALTEN)                                                                                         
+            schreiber.writerow(gemesseneWerte)
+ 
+   
+    
 
 
 # 5. Ablauf „auswerten“
@@ -44,5 +73,7 @@ print("Belegter Arbeitsspeicher in % : ", werte["ram"])
 print("Belegter Festplattenspeicher in % : ", werte["festplatte"])
 print("Daten gesendet seit der Laptop hochgefahren ist (in Bytes): ", werte["netz_gesendet"])
 print("Daten empfangen seit der Laptop hochgefahren ist (in Bytes): ", werte["netz_empfangen"])
+
+speichern(werte)
 
 logging.info(f"CPU: {werte["cpu"]}, RAM: {werte["ram"]}, SSD: {werte["festplatte"]},  Daten gesendet: {werte["netz_gesendet"]}, Daten empfangen: {werte["netz_empfangen"]}")
