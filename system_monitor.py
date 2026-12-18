@@ -17,6 +17,9 @@ SPALTEN = [ "zeit",
             "netz_gesendet",
             "netz_empfangen",
             ]
+GRENZWERT_CPU = 80
+GRENZWERT_RAM = 85
+GRENZWERT_FESTPLATTE = 90
 
 # 3. Logging einrichten
 def logging_einrichten():
@@ -56,6 +59,14 @@ def speichern(gemesseneWerte):
         with open(PFAD_MESSDATEI, "a", newline="", encoding="utf-8") as datei:
             schreiber = csv.DictWriter(datei, fieldnames=SPALTEN)                                                                                         
             schreiber.writerow(gemesseneWerte)
+
+def pruefen(gemesseneWerte):
+    if gemesseneWerte["cpu"] > GRENZWERT_CPU:                        
+        logging.warning(f"CPU - Wert zu hoch: {gemesseneWerte["cpu"]}%")      
+    if gemesseneWerte["ram"] > GRENZWERT_RAM:                        
+        logging.warning(f"RAM - Wert zu hoch: {gemesseneWerte["ram"]}%")
+    if gemesseneWerte["festplatte"] > GRENZWERT_FESTPLATTE:                        
+        logging.warning(f"Festplatte fast voll: {gemesseneWerte["festplatte"]}%")
  
    
     
@@ -75,5 +86,6 @@ print("Daten gesendet seit der Laptop hochgefahren ist (in Bytes): ", werte["net
 print("Daten empfangen seit der Laptop hochgefahren ist (in Bytes): ", werte["netz_empfangen"])
 
 speichern(werte)
+pruefen(werte)
 
 logging.info(f"CPU: {werte["cpu"]}, RAM: {werte["ram"]}, SSD: {werte["festplatte"]},  Daten gesendet: {werte["netz_gesendet"]}, Daten empfangen: {werte["netz_empfangen"]}")
