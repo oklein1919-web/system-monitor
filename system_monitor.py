@@ -4,6 +4,7 @@ import os
 import logging
 from datetime import datetime
 import csv 
+import sys
 
 # 2. Einstellungen
 ORDNERNAME = "logs"
@@ -28,7 +29,7 @@ def logging_einrichten():
         level=logging.INFO, # erst ab INFO speichern
         filename=PFAD_LOGGINGDATEI, # in diese Datei schreiben
         format=" %(levelname)s %(asctime)s %(message)s", # Level · Zeit · Text
-        encoding="utf-8", # Umlaute richtig speichern
+        encoding="utf-8", 
     )
 
 
@@ -48,6 +49,7 @@ def messen():
     }
     return gemessene_werte
 
+ # Messwerte in CSV speichern
 def speichern(gemesseneWerte):
     os.makedirs(f"{MESSORDNER}", exist_ok=True)
     if not os.path.exists(PFAD_MESSDATEI):
@@ -60,6 +62,7 @@ def speichern(gemesseneWerte):
             schreiber = csv.DictWriter(datei, fieldnames=SPALTEN)                                                                                         
             schreiber.writerow(gemesseneWerte)
 
+# Messwerte auf Grenzwerte überprüfen
 def pruefen(gemesseneWerte):
     if gemesseneWerte["cpu"] > GRENZWERT_CPU:                        
         logging.warning(f"CPU - Wert zu hoch: {gemesseneWerte["cpu"]}%")      
@@ -67,25 +70,28 @@ def pruefen(gemesseneWerte):
         logging.warning(f"RAM - Wert zu hoch: {gemesseneWerte["ram"]}%")
     if gemesseneWerte["festplatte"] > GRENZWERT_FESTPLATTE:                        
         logging.warning(f"Festplatte fast voll: {gemesseneWerte["festplatte"]}%")
+
+def messlauf():
+    werte = messen()
+    logging.info(f" CPU: {werte["cpu"]}, RAM: {werte["ram"]}, SSD: {werte["festplatte"]},  Daten gesendet: {werte["netz_gesendet"]}, Daten empfangen: {werte["netz_empfangen"]}")
+    speichern(werte)
+    pruefen(werte)
  
-   
-    
-
-
 # 5. Ablauf „auswerten“
 
-# 6. Startbereich
+def auswertung():
+    pass
 
+# 6. Startbereich
 logging_einrichten()
 
-werte = messen()
-print("CPU-Auslastung in % : ", werte["cpu"])
-print("Belegter Arbeitsspeicher in % : ", werte["ram"])
-print("Belegter Festplattenspeicher in % : ", werte["festplatte"])
-print("Daten gesendet seit der Laptop hochgefahren ist (in Bytes): ", werte["netz_gesendet"])
-print("Daten empfangen seit der Laptop hochgefahren ist (in Bytes): ", werte["netz_empfangen"])
-
-speichern(werte)
-pruefen(werte)
-
-logging.info(f"CPU: {werte["cpu"]}, RAM: {werte["ram"]}, SSD: {werte["festplatte"]},  Daten gesendet: {werte["netz_gesendet"]}, Daten empfangen: {werte["netz_empfangen"]}")
+if len(sys.argv) < 2:
+    print("Kein Schlagwort mitgegeben")
+    logging.error("Fehler: Kein Schlagwort mitgegeben")
+elif sys.argv[1] == "messen":
+    messlauf()
+elif sys.argv[1] == "auswerten":
+    auswertung()
+else:
+    print("Unbekanntes Schlagwort mitgegeben")
+    logging.error("Fehler: Unbekanntes Schlagwort mitgegeben")
